@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Persamaan Bernoulli & Toricelli</title>
+
+  <!-- MathJax untuk rendering rumus -->
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)'], ['$', '$']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    :root {
+      --primary: #00C4CC;
+      --secondary: #7D2AE8;
+      --accent: #FF7262;
+      --bg: #F5F5F7;
+      --surface: #FFFFFF;
+      --surface-2: #EEF7F8;
+      --text: #2C2C2C;
+      --muted: #666;
+      --border: rgba(0, 0, 0, 0.08);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+      --radius: 22px;
+      --transition: 0.35s ease;
+    }
+
+    body.dark {
+      --bg: #111318;
+      --surface: #1A1E26;
+      --surface-2: #202633;
+      --text: #F1F3F5;
+      --muted: #B8C0CC;
+      --border: rgba(255, 255, 255, 0.08);
+      --shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .fade-in.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Header */
+    header {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.25), transparent 30%),
+        radial-gradient(circle at top right, rgba(255,255,255,0.16), transparent 25%),
+        linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 72px 0 48px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height: 1.08;
+    }
+
+    .hero p {
+      margin: 0 0 24px;
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.93);
+      max-width: 720px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s ease, opacity 0.25s ease, background 0.25s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: white;
+      color: var(--secondary);
+    }
+
+    .btn-outline {
+      background: rgba(255,255,255,0.12);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.24);
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-card {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.24);
+      backdrop-filter: blur(10px);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.14);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .stat-box {
+      background: rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+    }
+
+    /* Nav */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(245,245,247,0.8);
+      border-bottom: 1px solid var(--border);
+      transition: background var(--transition);
+    }
+
+    body.dark .sticky-nav {
+      background: rgba(17,19,24,0.82);
+    }
+
+    .nav-wrap {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      font-size: 0.94rem;
+      transition: background var(--transition), transform 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      transform: translateY(-1px);
+      background: var(--surface-2);
+    }
+
+    .toggle-mode {
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Sections */
+    section {
+      padding: 32px 0;
+    }
+
+    .section-title {
+      margin: 0 0 18px;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+    }
+
+    .section-subtitle {
+      color: var(--muted);
+      margin-bottom: 24px;
+      max-width: 820px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      transition: transform 0.25s ease, background var(--transition), color var(--transition);
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    /* Collapsible */
+    .accordion {
+      display: grid;
+      gap: 16px;
+    }
+
+    .accordion-item {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .accordion-header {
+      width: 100%;
+      text-align: left;
+      background: linear-gradient(135deg, rgba(0,196,204,0.12), rgba(125,42,232,0.12));
+      color: var(--text);
+      border: none;
+      padding: 20px 22px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .accordion-header span:last-child {
+      transition: transform 0.3s ease;
+    }
+
+    .accordion-item.active .accordion-header span:last-child {
+      transform: rotate(180deg);
+    }
+
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+
+    .accordion-content-inner {
+      padding: 0 22px 22px;
+    }
+
+    /* Formula boxes */
+    .formula-box {
+      background: linear-gradient(135deg, rgba(0,196,204,0.08), rgba(125,42,232,0.08));
+      border: 1px solid rgba(125,42,232,0.16);
+      border-radius: 20px;
+      padding: 20px;
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+
+    .formula-box strong {
+      color: var(--secondary);
+    }
+
+    .formula-title {
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--secondary);
+    }
+
+    /* Simulation */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .controls-group {
+      display: grid;
+      gap: 16px;
+    }
+
+    .control-box {
+      background: var(--surface-2);
+      border-radius: 18px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .control-box label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .control-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .readout {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .readout .mini-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .readout .value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--secondary);
+      margin-top: 4px;
+    }
+
+    canvas {
+      width: 100%;
+      display: block;
+      background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(0,196,204,0.07));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+    }
+
+    body.dark canvas {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,196,204,0.08));
+    }
+
+    /* Applications */
+    .app-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .app-illustration {
+      height: 180px;
+      background: linear-gradient(135deg, rgba(0,196,204,0.12), rgba(125,42,232,0.12));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-content {
+      padding: 18px;
+    }
+
+    /* Quiz */
+    .question-card {
+      margin-bottom: 20px;
+    }
+
+    .question-title {
+      font-weight: 800;
+      margin-bottom: 12px;
+      font-size: 1.05rem;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .option-btn {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .option-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .option-btn.correct {
+      background: rgba(46, 204, 113, 0.18);
+      border-color: rgba(46, 204, 113, 0.45);
+    }
+
+    .option-btn.wrong {
+      background: rgba(255, 114, 98, 0.18);
+      border-color: rgba(255, 114, 98, 0.45);
+    }
+
+    .feedback {
+      font-weight: 700;
+      margin-top: 8px;
+      min-height: 24px;
+    }
+
+    .solution-box {
+      display: none;
+      margin-top: 12px;
+      background: linear-gradient(135deg, rgba(125,42,232,0.08), rgba(0,196,204,0.08));
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 16px;
+    }
+
+    .show-solution {
+      background: linear-gradient(135deg, var(--accent), #ff907f);
+      color: white;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 24px;
+      padding: 28px 0 42px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0,196,204,0.12);
+      color: var(--secondary);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .grid-2,
+      .grid-3,
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-wrap {
+        justify-content: center;
+      }
+
+      .grid-4 {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        gap: 20px;
+      }
+
+      .readout {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        padding-top: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container hero">
+      <div>
+        <div class="hero-badge">Fisika Fluida Dinamis • Interaktif • Bahasa Indonesia</div>
+        <h1>Persamaan Bernoulli & Toricelli</h1>
+        <p>
+          Halaman pembelajaran interaktif ini membahas konsep, rumus, simulasi visual,
+          aplikasi nyata, serta latihan soal lengkap tentang <strong>Persamaan Bernoulli</strong>
+          dan <strong>Persamaan Toricelli</strong> secara modern, responsif, dan mudah dipahami.
+        </p>
+        <div class="hero-buttons">
+          <a class="btn btn-primary" href="#materi">Mulai Belajar</a>
+          <a class="btn btn-outline" href="#latihan">Ke Bagian Latihan</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-stats">
+          <div class="stat-box">
+            <strong>2</strong>
+            Simulasi Visual
+          </div>
+          <div class="stat-box">
+            <strong>15</strong>
+            Soal Latihan
+          </div>
+          <div class="stat-box">
+            <strong>5+</strong>
+            Aplikasi Nyata
+          </div>
+          <div class="stat-box">
+            <strong>100%</strong>
+            Siap Pakai
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sticky-nav">
+    <div class="container nav-wrap">
+      <div class="nav-links">
+        <a href="#materi">Materi</a>
+        <a href="#rumus">Rumus</a>
+        <a href="#simulasi">Simulasi</a>
+        <a href="#aplikasi">Aplikasi</a>
+        <a href="#latihan">Latihan</a>
+      </div>
+      <button class="toggle-mode" id="darkModeToggle">🌙 Dark Mode</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Materi -->
+    <section id="materi" class="fade-in">
+      <div class="pill">Bagian 1</div>
+      <h2 class="section-title">Materi Teori</h2>
+      <p class="section-subtitle">
+        Pelajari definisi, konsep, prinsip dasar, dan hubungan antara Persamaan Bernoulli dan Persamaan Toricelli melalui bagian materi yang dapat dibuka-tutup.
+      </p>
+
+      <div class="accordion">
+        <div class="accordion-item active">
+          <button class="accordion-header">
+            <span>1. Penjelasan Persamaan Bernoulli</span>
+            <span>⌄</span>
+          </button>
+          <div class="accordion-content" style="max-height: 1000px;">
+            <div class="accordion-content-inner">
+              <p>
+                Persamaan Bernoulli adalah persamaan dalam fluida dinamis yang menyatakan bahwa jumlah energi pada suatu aliran fluida ideal adalah tetap di sepanjang garis arus. Energi tersebut merupakan gabungan dari:
+              </p>
+              <ul>
+                <li>energi tekanan,</li>
+                <li>energi kinetik,</li>
+                <li>energi potensial gravitasi.</li>
+              </ul>
+              <p>
+                Prinsip dasarnya adalah: <strong>jika kecepatan fluida bertambah, maka tekanan fluida cenderung berkurang</strong>, dan sebaliknya, selama tidak ada kehilangan energi.
+              </p>
+              <div class="formula-box">
+                <div class="formula-title">Makna Konseptual Bernoulli</div>
+                <p>
+                  Fluida yang mengalir cepat memiliki energi kinetik lebih besar. Agar jumlah energi total tetap, energi tekanan bisa menjadi lebih kecil.
+                </p>
+              </div>
+              <p>
+                Persamaan ini berlaku pada fluida ideal, yaitu fluida yang tidak kental, tidak termampatkan, dan mengalir secara tunak.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header">
+            <span>2. Penjelasan Persamaan Toricelli</span>
+            <span>⌄</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-content-inner">
+              <p>
+                Persamaan Toricelli adalah persamaan yang digunakan untuk menentukan kecepatan keluarnya fluida dari sebuah lubang pada dinding tangki terbuka.
+              </p>
+              <p>
+                Prinsip Toricelli menyatakan bahwa <strong>kecepatan keluarnya fluida dari lubang setara dengan kecepatan benda yang jatuh bebas dari ketinggian yang sama</strong>.
+              </p>
+              <p>
+                Hal ini berarti semakin besar tinggi permukaan fluida terhadap lubang, semakin besar pula kecepatan pancaran air.
+              </p>
+              <div class="formula-box">
+                <div class="formula-title">Makna Konseptual Toricelli</div>
+                <p>
+                  Energi potensial gravitasi fluida berubah menjadi energi kinetik saat fluida keluar dari lubang.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button class="accordion-header">
+            <span>3. Hubungan antara Persamaan Bernoulli dan Toricelli</span>
+            <span>⌄</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-content-inner">
+              <p>
+                Persamaan Toricelli sebenarnya merupakan bentuk khusus dari Persamaan Bernoulli. Jika Persamaan Bernoulli diterapkan pada permukaan fluida di dalam tangki dan pada lubang keluarnya fluida, dengan asumsi:
+              </p>
+              <ul>
+                <li>tangki terbuka sehingga tekanan di dua titik sama-sama tekanan atmosfer,</li>
+                <li>kecepatan permukaan fluida diabaikan karena luas tangki jauh lebih besar daripada lubang,</li>
+                <li>fluida ideal dan aliran tunak,</li>
+              </ul>
+              <p>
+                maka akan diperoleh Persamaan Toricelli:
+                <strong>\( v = \sqrt{2gh} \)</strong>.
+              </p>
+              <p>
+                Jadi, Toricelli adalah penerapan langsung Bernoulli pada kasus fluida yang memancar dari lubang.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rumus -->
+    <section id="rumus" class="fade-in">
+      <div class="pill">Bagian 2</div>
+      <h2 class="section-title">Rumus-Rumus Penting</h2>
+      <p class="section-subtitle">
+        Berikut rumus utama Bernoulli, Toricelli, dan beberapa rumus turunan yang sering dipakai dalam soal.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Rumus Persamaan Bernoulli</h3>
+          <div class="formula-box">
+            <p>\[
+              P + \frac{1}{2}\rho v^2 + \rho gh = \text{konstan}
+            \]</p>
+            <p>\[
+              P_1 + \frac{1}{2}\rho v_1^2 + \rho g h_1
+              =
+              P_2 + \frac{1}{2}\rho v_2^2 + \rho g h_2
+            \]</p>
+          </div>
+          <ul>
+            <li><strong>\(P\)</strong> = tekanan fluida (Pa)</li>
+            <li><strong>\(\rho\)</strong> = massa jenis fluida (kg/m³)</li>
+            <li><strong>\(v\)</strong> = kecepatan aliran (m/s)</li>
+            <li><strong>\(g\)</strong> = percepatan gravitasi (m/s²)</li>
+            <li><strong>\(h\)</strong> = ketinggian terhadap titik acuan (m)</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Rumus Persamaan Toricelli</h3>
+          <div class="formula-box">
+            <p>\[
+              v = \sqrt{2gh}
+            \]</p>
+          </div>
+          <ul>
+            <li><strong>\(v\)</strong> = kecepatan pancaran fluida dari lubang (m/s)</li>
+            <li><strong>\(g\)</strong> = percepatan gravitasi (m/s²)</li>
+            <li><strong>\(h\)</strong> = tinggi permukaan fluida terhadap lubang (m)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:22px;">
+        <div class="card">
+          <h3>Rumus Debit</h3>
+          <div class="formula-box">
+            <p>\[
+              Q = A \cdot v
+            \]</p>
+          </div>
+          <p><strong>\(Q\)</strong> = debit (m³/s), <strong>\(A\)</strong> = luas penampang (m²)</p>
+        </div>
+
+        <div class="card">
+          <h3>Kontinuitas</h3>
+          <div class="formula-box">
+            <p>\[
+              A_1 v_1 = A_2 v_2
+            \]</p>
+          </div>
+          <p>Digunakan bersama Bernoulli untuk menentukan hubungan kecepatan di dua penampang.</p>
+        </div>
+
+        <div class="card">
+          <h3>Jarak Pancaran Horizontal</h3>
+          <div class="formula-box">
+            <p>\[
+              x = v t
+            \]</p>
+            <p>\[
+              t = \sqrt{\frac{2y}{g}}
+            \]</p>
+          </div>
+          <p>Untuk menentukan jangkauan pancaran air dari lubang ke tanah.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:22px;">
+        <h3>Contoh Rumus Turunan Toricelli</h3>
+        <div class="formula-box">
+          <p>
+            Dari Bernoulli:
+          </p>
+          <p>\[
+            P_1 + \frac{1}{2}\rho v_1^2 + \rho g h_1
+            =
+            P_2 + \frac{1}{2}\rho v_2^2 + \rho g h_2
+          \]</p>
+          <p>
+            Dengan asumsi \(P_1 = P_2\), \(v_1 \approx 0\), dan \(h_1 - h_2 = h\), diperoleh:
+          </p>
+          <p>\[
+            \rho gh = \frac{1}{2}\rho v^2
+          \]</p>
+          <p>\[
+            v = \sqrt{2gh}
+          \]</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simulasi -->
+    <section id="simulasi" class="fade-in">
+      <div class="pill">Bagian 3</div>
+      <h2 class="section-title">Simulasi Interaktif</h2>
+      <p class="section-subtitle">
+        Ubah parameter untuk melihat bagaimana kecepatan, tekanan, dan ketinggian memengaruhi aliran fluida serta pancaran air.
+      </p>
+
+      <!-- Simulasi Bernoulli -->
+      <div class="card" style="margin-bottom:24px;">
+        <h3>Simulasi 1 — Bernoulli: Aliran Fluida dalam Pipa</h3>
+        <p class="small-note">
+          Geser luas penampang dan ketinggian untuk melihat perubahan kecepatan serta tekanan relatif.
+        </p>
+        <div class="sim-grid">
+          <div>
+            <div class="controls-group">
+              <div class="control-box">
+                <label for="area1">Luas Penampang A₁: <span id="area1Value">8</span> cm²</label>
+                <input type="range" id="area1" min="4" max="18" step="1" value="8" />
+              </div>
+
+              <div class="control-box">
+                <label for="area2">Luas Penampang A₂: <span id="area2Value">4</span> cm²</label>
+                <input type="range" id="area2" min="2" max="18" step="1" value="4" />
+              </div>
+
+              <div class="control-box">
+                <label for="velocity1">Kecepatan v₁: <span id="velocity1Value">2</span> m/s</label>
+                <input type="range" id="velocity1" min="1" max="10" step="0.5" value="2" />
+              </div>
+
+              <div class="control-box">
+                <label for="heightDiff">Selisih Tinggi (h₁ - h₂): <span id="heightDiffValue">0</span> m</label>
+                <input type="range" id="heightDiff" min="-5" max="5" step="0.5" value="0" />
+              </div>
+            </div>
+
+            <div class="readout">
+              <div class="mini-card">
+                <div>v₂</div>
+                <div class="value" id="v2Display">4.00 m/s</div>
+              </div>
+              <div class="mini-card">
+                <div>Tekanan Relatif 1</div>
+                <div class="value" id="p1Display">100.0</div>
+              </div>
+              <div class="mini-card">
+                <div>Tekanan Relatif 2</div>
+                <div class="value" id="p2Display">92.0</div>
+              </div>
+              <div class="mini-card">
+                <div>Debit Q</div>
+                <div class="value" id="qBernoulliDisplay">16.0</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <canvas id="bernoulliCanvas" width="780" height="340"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulasi Toricelli -->
+      <div class="card">
+        <h3>Simulasi 2 — Toricelli: Pancaran Air dari Tangki</h3>
+        <p class="small-note">
+          Ubah tinggi permukaan air, posisi lubang, dan gravitasi untuk melihat perubahan kecepatan serta jangkauan pancaran.
+        </p>
+        <div class="sim-grid">
+          <div>
+            <div class="controls-group">
+              <div class="control-box">
+                <label for="waterHeight">Tinggi Permukaan Air: <span id="waterHeightValue">8</span> m</label>
+                <input type="range" id="waterHeight" min="3" max="12" step="0.5" value="8" />
+              </div>
+
+              <div class="control-box">
+                <label for="holeHeight">Tinggi Lubang dari Tanah: <span id="holeHeightValue">2</span> m</label>
+                <input type="range" id="holeHeight" min="0.5" max="8" step="0.5" value="2" />
+              </div>
+
+              <div class="control-box">
+                <label for="gravity">Gravitasi g: <span id="gravityValue">9.8</span> m/s²</label>
+                <input type="range" id="gravity" min="8" max="12" step="0.1" value="9.8" />
+              </div>
+            </div>
+
+            <div class="readout">
+              <div class="mini-card">
+                <div>Selisih h</div>
+                <div class="value" id="hDisplay">6.00 m</div>
+              </div>
+              <div class="mini-card">
+                <div>v keluar</div>
+                <div class="value" id="vToricelliDisplay">10.84 m/s</div>
+              </div>
+              <div class="mini-card">
+                <div>Waktu jatuh</div>
+                <div class="value" id="timeDisplay">0.64 s</div>
+              </div>
+              <div class="mini-card">
+                <div>Jarak pancaran</div>
+                <div class="value" id="rangeDisplay">6.93 m</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <canvas id="toricelliCanvas" width="780" height="340"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aplikasi -->
+    <section id="aplikasi" class="fade-in">
+      <div class="pill">Bagian 4</div>
+      <h2 class="section-title">Aplikasi dalam Kehidupan Sehari-hari</h2>
+      <p class="section-subtitle">
+        Berikut beberapa contoh nyata penerapan Persamaan Bernoulli dan Toricelli dalam kehidupan sehari-hari.
+      </p>
+
+      <div class="grid-3">
+        <div class="card app-card">
+          <div class="app-illustration">
+            <svg width="160" height="120" viewBox="0 0 160 120" aria-label="Sayap pesawat">
+              <path d="M15 70 C40 40, 95 40, 145 60" fill="none" stroke="#7D2AE8" stroke-width="10" stroke-linecap="round"/>
+              <path d="M15 82 C52 88, 100 86, 145 78" fill="none" stroke="#00C4CC" stroke-width="8" stroke-linecap="round"/>
+              <text x="22" y="22" fill="#2C2C2C" font-size="12">Sayap pesawat</text>
+            </svg>
+          </div>
+          <div class="app-content">
+            <h3>1. Sayap Pesawat</h3>
+            <p>Aliran udara di atas sayap lebih cepat sehingga tekanannya lebih kecil. Perbedaan tekanan ini menghasilkan gaya angkat.</p>
+          </div>
+        </div>
+
+        <div class="card app-card">
+          <div class="app-illustration">
+            <svg width="160" height="120" viewBox="0 0 160 120">
+              <rect x="22" y="48" width="70" height="24" rx="8" fill="#00C4CC"/>
+              <rect x="92" y="55" width="40" height="10" rx="5" fill="#7D2AE8"/>
+              <circle cx="40" cy="60" r="4" fill="#fff"/>
+              <circle cx="58" cy="60" r="4" fill="#fff"/>
+              <circle cx="76" cy="60" r="4" fill="#fff"/>
+              <text x="24" y="26" fill="#2C2C2C" font-size="12">Semprotan parfum</text>
+            </svg>
+          </div>
+          <div class="app-content">
+            <h3>2. Semprotan Parfum</h3>
+            <p>Udara bergerak cepat pada nosel menyebabkan tekanan turun dan cairan parfum terhisap lalu tersembur keluar.</p>
+          </div>
+        </div>
+
+        <div class="card app-card">
+          <div class="app-illustration">
+            <svg width="160" height="120" viewBox="0 0 160 120">
+              <rect x="25" y="22" width="70" height="76" rx="8" fill="#BCEEF0"/>
+              <circle cx="95" cy="72" r="4" fill="#FF7262"/>
+              <path d="M99 72 Q118 68 137 80" fill="none" stroke="#00C4CC" stroke-width="4" stroke-linecap="round"/>
+              <text x="20" y="16" fill="#2C2C2C" font-size="12">Tangki bocor</text>
+            </svg>
+          </div>
+          <div class="app-content">
+            <h3>3. Tangki Bocor</h3>
+            <p>Kecepatan air yang keluar dari lubang pada tangki mengikuti persamaan Toricelli dan bergantung pada tinggi permukaan air.</p>
+          </div>
+        </div>
+
+        <div class="card app-card">
+          <div class="app-illustration">
+            <svg width="160" height="120" viewBox="0 0 160 120">
+              <rect x="20" y="45" width="55" height="26" rx="10" fill="#00C4CC"/>
+              <rect x="75" y="52" width="58" height="12" rx="6" fill="#7D2AE8"/>
+              <text x="20" y="25" fill="#2C2C2C" font-size="12">Karburator</text>
+            </svg>
+          </div>
+          <div class="app-content">
+            <h3>4. Karburator / Venturi</h3>
+            <p>Penyempitan saluran meningkatkan kecepatan aliran udara dan menurunkan tekanan sehingga bahan bakar dapat terhisap.</p>
+          </div>
+        </div>
+
+        <div class="card app-card">
+          <div class="app-illustration">
+            <svg width="160" height="120" viewBox="0 0 160 120">
+              <path d="M20 84 Q50 30 80 84" fill="none" stroke="#00C4CC" stroke-width="7"/>
+              <path d="M80 84 Q110 30 140 84" fill="none" stroke="#FF7262" stroke-width="7"/>
+              <text x="24" y="22" fill="#2C2C2C" font-size="12">Air mancur</text>
+            </svg>
+          </div>
+          <div class="app-content">
+            <h3>5. Air Mancur</h3>
+            <p>Perancangan pancaran air memanfaatkan hubungan antara tekanan, ketinggian, dan kecepatan keluarnya fluida.</p>
+          </div>
+        </div>
+
+        <div class="card app-card">
+          <div class="app-illustration">
+            <svg width="160" height="120" viewBox="0 0 160 120">
+              <rect x="24" y="46" width="56" height="28" rx="8" fill="#00C4CC"/>
+              <rect x="80" y="55" width="46" height="10" rx="5" fill="#FF7262"/>
+              <text x="18" y="22" fill="#2C2C2C" font-size="12">Selang & nosel</text>
+            </svg>
+          </div>
+          <div class="app-content">
+            <h3>6. Selang dan Nosel</h3>
+            <p>Saat ujung selang dipersempit, kecepatan air bertambah karena luas penampang mengecil, sesuai konsep Bernoulli dan kontinuitas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Latihan -->
+    <section id="latihan" class="fade-in">
+      <div class="pill">Bagian 5</div>
+      <h2 class="section-title">Latihan Soal</h2>
+      <p class="section-subtitle">
+        Terdiri dari 10 soal pilihan ganda dan 5 soal essay/perhitungan. Setiap soal memiliki pembahasan lengkap.
+      </p>
+
+      <div class="card" style="margin-bottom:24px;">
+        <h3>Bagian A — 10 Soal Pilihan Ganda</h3>
+        <div id="mcqContainer"></div>
+      </div>
+
+      <div class="card">
+        <h3>Bagian B — 5 Soal Essay / Perhitungan</h3>
+        <div id="essayContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Desain oleh: Fredynandus Takalamingan</strong></p>
+    <p class="small-note">Halaman pembelajaran interaktif Persamaan Bernoulli & Toricelli • Pure HTML, CSS, dan JavaScript</p>
+  </footer>
+
+  <script>
+    // =========================
+    // DARK MODE
+    // =========================
+    const darkModeToggle = document.getElementById("darkModeToggle");
+    darkModeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      darkModeToggle.textContent = document.body.classList.contains("dark")
+        ? "☀️ Light Mode"
+        : "🌙 Dark Mode";
+    });
+
+    // =========================
+    // ACCORDION
+    // =========================
+    document.querySelectorAll(".accordion-header").forEach(button => {
+      button.addEventListener("click", () => {
+        const item = button.parentElement;
+        const content = item.querySelector(".accordion-content");
+        const isActive = item.classList.contains("active");
+
+        document.querySelectorAll(".accordion-item").forEach(other => {
+          other.classList.remove("active");
+          other.querySelector(".accordion-content").style.maxHeight = null;
+        });
+
+        if (!isActive) {
+          item.classList.add("active");
+          content.style.maxHeight = content.scrollHeight + "px";
+        }
+      });
+    });
+
+    // =========================
+    // SCROLL ANIMATION
+    // =========================
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add("show");
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".fade-in").forEach(el => observer.observe(el));
+
+    // =========================
+    // SIMULASI BERNOULLI
+    // =========================
+    const area1 = document.getElementById("area1");
+    const area2 = document.getElementById("area2");
+    const velocity1 = document.getElementById("velocity1");
+    const heightDiff = document.getElementById("heightDiff");
+
+    const area1Value = document.getElementById("area1Value");
+    const area2Value = document.getElementById("area2Value");
+    const velocity1Value = document.getElementById("velocity1Value");
+    const heightDiffValue = document.getElementById("heightDiffValue");
+
+    const v2Display = document.getElementById("v2Display");
+    const p1Display = document.getElementById("p1Display");
+    const p2Display = document.getElementById("p2Display");
+    const qBernoulliDisplay = document.getElementById("qBernoulliDisplay");
+
+    const bernoulliCanvas = document.getElementById("bernoulliCanvas");
+    const bctx = bernoulliCanvas.getContext("2d");
+
+    let flowPhase = 0;
+
+    function updateBernoulli() {
+      const A1 = parseFloat(area1.value);
+      const A2 = parseFloat(area2.value);
+      const v1 = parseFloat(velocity1.value);
+      const dh = parseFloat(heightDiff.value);
+
+      const v2 = (A1 * v1) / A2;
+      const rho = 1; // relatif
+      const g = 9.8;
+
+      // Ambil tekanan relatif dengan acuan P1 = 100
+      const P1 = 100;
+      const P2 = P1 + 0.5 * rho * (v1 * v1 - v2 * v2) + rho * g * dh;
+
+      const Q = A1 * v1;
+
+      area1Value.textContent = A1;
+      area2Value.textContent = A2;
+      velocity1Value.textContent = v1;
+      heightDiffValue.textContent = dh;
+
+      v2Display.textContent = v2.toFixed(2) + " m/s";
+      p1Display.textContent = P1.toFixed(1);
+      p2Display.textContent = P2.toFixed(1);
+      qBernoulliDisplay.textContent = Q.toFixed(1);
+
+      drawBernoulli(A1, A2, v1, v2, P1, P2);
+    }
+
+    function drawBernoulli(A1, A2, v1, v2, P1, P2) {
+      const w = bernoulliCanvas.width;
+      const h = bernoulliCanvas.height;
+      bctx.clearRect(0, 0, w, h);
+
+      const leftPipeHeight = 140 + A1 * 4;
+      const rightPipeHeight = 140 + A2 * 4;
+      const yCenter = h / 2;
+
+      // Judul visual
+      bctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text');
+      bctx.font = "bold 18px Segoe UI";
+      bctx.fillText("Visual Aliran dalam Pipa", 24, 28);
+
+      // Pipa luar
+      bctx.fillStyle = "#B7C2CC";
+      roundedRect(bctx, 30, yCenter - leftPipeHeight / 2, 220, leftPipeHeight, 28);
+      roundedRect(bctx, 250, yCenter - rightPipeHeight / 2, 250, rightPipeHeight, 28);
+      roundedRect(bctx, 500, yCenter - leftPipeHeight / 2, 250, leftPipeHeight, 28);
+      bctx.fill();
+
+      // Fluida
+      bctx.fillStyle = "#00C4CC";
+      roundedRect(bctx, 38, yCenter - leftPipeHeight / 2 + 10, 205, leftPipeHeight - 20, 22);
+      roundedRect(bctx, 250, yCenter - rightPipeHeight / 2 + 10, 250, rightPipeHeight - 20, 22);
+      roundedRect(bctx, 507, yCenter - leftPipeHeight / 2 + 10, 235, leftPipeHeight - 20, 22);
+      bctx.fill();
+
+      // Partikel aliran
+      const speedFactor = Math.min(Math.max(v2, 1), 12);
+      for (let i = 0; i < 18; i++) {
+        let px = 60 + ((i * 42 + flowPhase * speedFactor * 2) % 650);
+        let py = yCenter + Math.sin((px + flowPhase * 3) / 34) * 18;
+        bctx.beginPath();
+        bctx.arc(px, py, 4, 0, Math.PI * 2);
+        bctx.fillStyle = "rgba(255,255,255,0.85)";
+        bctx.fill();
+      }
+
+      // Label
+      bctx.fillStyle = "#7D2AE8";
+      bctx.font = "bold 16px Segoe UI";
+      bctx.fillText(`A₁ = ${A1} cm²`, 65, 88);
+      bctx.fillText(`A₂ = ${A2} cm²`, 330, 88);
+      bctx.fillText(`v₁ = ${v1.toFixed(2)} m/s`, 65, 110);
+      bctx.fillText(`v₂ = ${v2.toFixed(2)} m/s`, 330, 110);
+
+      // Tekanan relatif
+      bctx.fillStyle = "#FF7262";
+      bctx.fillText(`P₁ ≈ ${P1.toFixed(1)}`, 70, 270);
+      bctx.fillText(`P₂ ≈ ${P2.toFixed(1)}`, 330, 270);
+
+      // Panah
+      drawArrow(bctx, 90, yCenter, 180, yCenter, "#FF7262", 4);
+      drawArrow(bctx, 320, yCenter, 470, yCenter, "#FF7262", 4);
+      drawArrow(bctx, 560, yCenter, 700, yCenter, "#FF7262", 4);
+    }
+
+    function animateBernoulli() {
+      flowPhase += 1;
+      updateBernoulli();
+      requestAnimationFrame(animateBernoulli);
+    }
+
+    [area1, area2, velocity1, heightDiff].forEach(input =>
+      input.addEventListener("input", updateBernoulli)
+    );
+
+    // =========================
+    // SIMULASI TORICELLI
+    // =========================
+    const waterHeight = document.getElementById("waterHeight");
+    const holeHeight = document.getElementById("holeHeight");
+    const gravity = document.getElementById("gravity");
+
+    const waterHeightValue = document.getElementById("waterHeightValue");
+    const holeHeightValue = document.getElementById("holeHeightValue");
+    const gravityValue = document.getElementById("gravityValue");
+
+    const hDisplay = document.getElementById("hDisplay");
+    const vToricelliDisplay = document.getElementById("vToricelliDisplay");
+    const timeDisplay = document.getElementById("timeDisplay");
+    const rangeDisplay = document.getElementById("rangeDisplay");
+
+    const toricelliCanvas = document.getElementById("toricelliCanvas");
+    const tctx = toricelliCanvas.getContext("2d");
+
+    let sprayPhase = 0;
+
+    function updateToricelli() {
+      let H = parseFloat(waterHeight.value);
+      let hole = parseFloat(holeHeight.value);
+      let g = parseFloat(gravity.value);
+
+      if (hole >= H) {
+        hole = H - 0.5;
+        holeHeight.value = hole;
+      }
+
+      const h = H - hole;
+      const v = Math.sqrt(2 * g * h);
+      const t = Math.sqrt((2 * hole) / g);
+      const x = v * t;
+
+      waterHeightValue.textContent = H;
+      holeHeightValue.textContent = hole.toFixed(1);
+      gravityValue.textContent = g.toFixed(1);
+
+      hDisplay.textContent = h.toFixed(2) + " m";
+      vToricelliDisplay.textContent = v.toFixed(2) + " m/s";
+      timeDisplay.textContent = t.toFixed(2) + " s";
+      rangeDisplay.textContent = x.toFixed(2) + " m";
+
+      drawToricelli(H, hole, h, v, x, g);
+    }
+
+    function drawToricelli(H, hole, h, v, x, g) {
+      const w = toricelliCanvas.width;
+      const ch = toricelliCanvas.height;
+      tctx.clearRect(0, 0, w, ch);
+
+      tctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text');
+      tctx.font = "bold 18px Segoe UI";
+      tctx.fillText("Visual Pancaran Air dari Tangki", 24, 28);
+
+      const groundY = ch - 35;
+      const tankX = 90;
+      const tankY = 70;
+      const tankW = 160;
+      const tankH = 220;
+
+      // tanah
+      tctx.fillStyle = "rgba(125,42,232,0.15)";
+      tctx.fillRect(0, groundY, w, 6);
+
+      // tangki
+      tctx.strokeStyle = "#7D2AE8";
+      tctx.lineWidth = 4;
+      roundedRectStroke(tctx, tankX, tankY, tankW, tankH, 18);
+
+      // skala tinggi
+      const scale = 18;
+      const waterTopY = groundY - H * scale;
+      const holeY = groundY - hole * scale;
+
+      // air dalam tangki
+      tctx.fillStyle = "rgba(0,196,204,0.72)";
+      tctx.fillRect(tankX + 4, waterTopY, tankW - 8, groundY - waterTopY);
+
+      // permukaan air
+      tctx.fillStyle = "#00C4CC";
+      tctx.fillRect(tankX + 4, waterTopY - 2, tankW - 8, 4);
+
+      // lubang
+      const holeX = tankX + tankW;
+      tctx.beginPath();
+      tctx.arc(holeX, holeY, 4, 0, Math.PI * 2);
+      tctx.fillStyle = "#FF7262";
+      tctx.fill();
+
+      // pancaran partikel mengikuti parabola
+      tctx.fillStyle = "#00C4CC";
+      for (let i = 0; i < 40; i++) {
+        const tt = ((i / 40) * Math.sqrt((2 * hole) / g)) + (sprayPhase % 30) / 300;
+        const px = holeX + v * tt * 22;
+        const py = holeY + (0.5 * g * tt * tt) * 22;
+        if (py < groundY + 5 && px < w - 20) {
+          tctx.beginPath();
+          tctx.arc(px, py, 3.2, 0, Math.PI * 2);
+          tctx.fill();
+        }
+      }
+
+      // garis lintasan
+      tctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const tt = (i / 100) * Math.sqrt((2 * hole) / g);
+        const px = holeX + v * tt * 22;
+        const py = holeY + (0.5 * g * tt * tt) * 22;
+        if (i === 0) tctx.moveTo(px, py);
+        else tctx.lineTo(px, py);
+      }
+      tctx.strokeStyle = "rgba(255,114,98,0.7)";
+      tctx.lineWidth = 2.5;
+      tctx.stroke();
+
+      // label
+      tctx.fillStyle = "#7D2AE8";
+      tctx.font = "bold 15px Segoe UI";
+      tctx.fillText(`Tinggi air = ${H.toFixed(1)} m`, 40, 52);
+      tctx.fillText(`Lubang = ${hole.toFixed(1)} m`, 280, 78);
+      tctx.fillText(`h = ${h.toFixed(1)} m`, 280, 102);
+      tctx.fillText(`v = ${v.toFixed(2)} m/s`, 280, 126);
+      tctx.fillText(`Jarak pancaran ≈ ${x.toFixed(2)} m`, 280, 150);
+    }
+
+    function animateToricelli() {
+      sprayPhase += 1;
+      updateToricelli();
+      requestAnimationFrame(animateToricelli);
+    }
+
+    [waterHeight, holeHeight, gravity].forEach(input =>
+      input.addEventListener("input", updateToricelli)
+    );
+
+    // =========================
+    // QUIZ DATA
+    // =========================
+    const mcqData = [
+      {
+        q: "1. Persamaan Bernoulli berlaku untuk fluida ideal yang mengalir secara ...",
+        options: ["acak", "tunak", "berputar bebas", "bergelombang"],
+        answer: 1,
+        explanation: "Bernoulli berlaku untuk fluida ideal yang mengalir tunak, tidak kental, dan tak termampatkan."
+      },
+      {
+        q: "2. Jika kecepatan aliran fluida meningkat pada pipa horizontal, maka tekanan fluida cenderung ...",
+        options: ["naik", "tetap", "turun", "nol"],
+        answer: 2,
+        explanation: "Menurut Bernoulli pada pipa horizontal, ketika energi kinetik meningkat, energi tekanan cenderung menurun."
+      },
+      {
+        q: "3. Persamaan Toricelli dirumuskan sebagai ...",
+        options: ["v = gh", "v = 2gh", "v = √(2gh)", "v = √(gh/2)"],
+        answer: 2,
+        explanation: "Rumus Toricelli adalah v = √(2gh)."
+      },
+      {
+        q: "4. Besaran h pada rumus Toricelli menyatakan ...",
+        options: ["diameter lubang", "kedalaman lubang dari dasar", "selisih tinggi permukaan fluida terhadap lubang", "tinggi tangki total"],
+        answer: 2,
+        explanation: "h adalah beda tinggi antara permukaan fluida dan posisi lubang."
+      },
+      {
+        q: "5. Salah satu contoh penerapan Bernoulli adalah ...",
+        options: ["termometer", "sayap pesawat", "neraca", "katrol"],
+        answer: 1,
+        explanation: "Sayap pesawat adalah contoh klasik penerapan Bernoulli."
+      },
+      {
+        q: "6. Jika luas penampang mengecil, maka berdasarkan kontinuitas kecepatan fluida akan ...",
+        options: ["mengecil", "bertambah", "tetap", "menjadi nol"],
+        answer: 1,
+        explanation: "Karena A₁v₁ = A₂v₂, saat A mengecil maka v membesar."
+      },
+      {
+        q: "7. Persamaan Toricelli diturunkan dari ...",
+        options: ["Hukum Newton", "Hukum Hooke", "Persamaan Bernoulli", "Hukum Coulomb"],
+        answer: 2,
+        explanation: "Toricelli adalah bentuk khusus dari Bernoulli."
+      },
+      {
+        q: "8. Tekanan di permukaan fluida dalam tangki terbuka umumnya dianggap sama dengan ...",
+        options: ["tekanan vakum", "tekanan gas ideal", "tekanan atmosfer", "tekanan nol mutlak"],
+        answer: 2,
+        explanation: "Pada tangki terbuka, tekanan di permukaan sama dengan tekanan atmosfer."
+      },
+      {
+        q: "9. Satuan tekanan dalam SI adalah ...",
+        options: ["N", "Pa", "J", "kg/m³"],
+        answer: 1,
+        explanation: "Tekanan dalam SI dinyatakan dalam Pascal (Pa)."
+      },
+      {
+        q: "10. Jika ketinggian fluida terhadap lubang diperbesar, kecepatan pancaran air akan ...",
+        options: ["berkurang", "tetap", "bertambah", "nol"],
+        answer: 2,
+        explanation: "Karena v = √(2gh), jika h naik maka v juga naik."
+      }
+    ];
+
+    const essayData = [
+      {
+        q: "1. Air mengalir dalam pipa horizontal. Pada titik 1, kecepatan air 2 m/s dan tekanan 150.000 Pa. Pada titik 2, kecepatan air 6 m/s. Jika massa jenis air 1000 kg/m³, tentukan tekanan di titik 2.",
+        solution: `
+          <p><strong>Diketahui:</strong></p>
+          <ul>
+            <li>\\(v_1 = 2\\, m/s\\)</li>
+            <li>\\(v_2 = 6\\, m/s\\)</li>
+            <li>\\(P_1 = 150.000\\, Pa\\)</li>
+            <li>\\(\\rho = 1000\\, kg/m^3\\)</li>
+          </ul>
+          <p><strong>Karena pipa horizontal, maka \\(h_1 = h_2\\).</strong></p>
+          <p>Gunakan Bernoulli:</p>
+          <p>\\[
+            P_1 + \\frac{1}{2}\\rho v_1^2 = P_2 + \\frac{1}{2}\\rho v_2^2
+          \\]</p>
+          <p>\\[
+            P_2 = P_1 + \\frac{1}{2}\\rho (v_1^2 - v_2^2)
+          \\]</p>
+          <p>\\[
+            P_2 = 150000 + \\frac{1}{2}(1000)(4 - 36)
+          \\]</p>
+          <p>\\[
+            P_2 = 150000 + 500(-32) = 150000 - 16000 = 134000\\, Pa
+          \\]</p>
+          <p><strong>Jadi, tekanan di titik 2 adalah \\(134.000\\, Pa\\).</strong></p>
+        `
+      },
+      {
+        q: "2. Sebuah tangki terbuka memiliki lubang 5 m di bawah permukaan air. Hitung kecepatan keluarnya air jika g = 10 m/s².",
+        solution: `
+          <p><strong>Diketahui:</strong></p>
+          <ul>
+            <li>\\(h = 5\\, m\\)</li>
+            <li>\\(g = 10\\, m/s^2\\)</li>
+          </ul>
+          <p>Gunakan Toricelli:</p>
+          <p>\\[
+            v = \\sqrt{2gh}
+          \\]</p>
+          <p>\\[
+            v = \\sqrt{2(10)(5)} = \\sqrt{100} = 10\\, m/s
+          \\]</p>
+          <p><strong>Jadi, kecepatan air yang keluar adalah \\(10\\, m/s\\).</strong></p>
+        `
+      },
+      {
+        q: "3. Air keluar dari lubang tangki dengan kecepatan 8 m/s. Jika percepatan gravitasi 10 m/s², tentukan tinggi permukaan air di atas lubang.",
+        solution: `
+          <p><strong>Diketahui:</strong></p>
+          <ul>
+            <li>\\(v = 8\\, m/s\\)</li>
+            <li>\\(g = 10\\, m/s^2\\)</li>
+          </ul>
+          <p>Gunakan Toricelli:</p>
+          <p>\\[
+            v^2 = 2gh
+          \\]</p>
+          <p>\\[
+            h = \\frac{v^2}{2g}
+          \\]</p>
+          <p>\\[
+            h = \\frac{64}{20} = 3{,}2\\, m
+          \\]</p>
+          <p><strong>Jadi, tinggi permukaan air di atas lubang adalah \\(3{,}2\\, m\\).</strong></p>
+        `
+      },
+      {
+        q: "4. Pada venturimeter, luas penampang besar 10 cm² dan penampang sempit 4 cm². Jika kecepatan fluida di penampang besar 2 m/s, berapa kecepatan di penampang sempit?",
+        solution: `
+          <p><strong>Diketahui:</strong></p>
+          <ul>
+            <li>\\(A_1 = 10\\, cm^2\\)</li>
+            <li>\\(A_2 = 4\\, cm^2\\)</li>
+            <li>\\(v_1 = 2\\, m/s\\)</li>
+          </ul>
+          <p>Gunakan persamaan kontinuitas:</p>
+          <p>\\[
+            A_1 v_1 = A_2 v_2
+          \\]</p>
+          <p>\\[
+            v_2 = \\frac{A_1 v_1}{A_2}
+          \\]</p>
+          <p>\\[
+            v_2 = \\frac{10 \\times 2}{4} = 5\\, m/s
+          \\]</p>
+          <p><strong>Jadi, kecepatan di penampang sempit adalah \\(5\\, m/s\\).</strong></p>
+        `
+      },
+      {
+        q: "5. Sebuah lubang berada 1,8 m di atas tanah dan 3,2 m di bawah permukaan air. Jika g = 10 m/s², tentukan waktu air mencapai tanah dan jarak horizontal pancaran.",
+        solution: `
+          <p><strong>Langkah 1: Hitung kecepatan keluar air</strong></p>
+          <p>\\[
+            v = \\sqrt{2gh} = \\sqrt{2(10)(3{,}2)} = \\sqrt{64} = 8\\, m/s
+          \\]</p>
+
+          <p><strong>Langkah 2: Hitung waktu jatuh ke tanah</strong></p>
+          <p>Gerak vertikal:</p>
+          <p>\\[
+            y = \\frac{1}{2}gt^2
+          \\]</p>
+          <p>\\[
+            1{,}8 = \\frac{1}{2}(10)t^2 = 5t^2
+          \\]</p>
+          <p>\\[
+            t^2 = 0{,}36 \\Rightarrow t = 0{,}6\\, s
+          \\]</p>
+
+          <p><strong>Langkah 3: Hitung jarak horizontal</strong></p>
+          <p>\\[
+            x = vt = 8 \\times 0{,}6 = 4{,}8\\, m
+          \\]</p>
+
+          <p><strong>Jadi:</strong></p>
+          <ul>
+            <li>Waktu mencapai tanah = \\(0{,}6\\, s\\)</li>
+            <li>Jarak horizontal pancaran = \\(4{,}8\\, m\\)</li>
+          </ul>
+        `
+      }
+    ];
+
+    // =========================
+    // RENDER MCQ
+    // =========================
+    const mcqContainer = document.getElementById("mcqContainer");
+
+    mcqData.forEach((item, index) => {
+      const card = document.createElement("div");
+      card.className = "question-card card";
+      card.innerHTML = `
+        <div class="question-title">${item.q}</div>
+        <div class="options">
+          ${item.options.map((opt, i) => `
+            <button class="option-btn" data-q="${index}" data-opt="${i}">
+              ${String.fromCharCode(65 + i)}. ${opt}
+            </button>
+          `).join("")}
+        </div>
+        <div class="feedback" id="feedback-${index}"></div>
+        <button class="btn show-solution" onclick="toggleSolution('mcq-solution-${index}')">Tampilkan Solusi</button>
+        <div class="solution-box" id="mcq-solution-${index}">
+          <p><strong>Jawaban benar:</strong> ${String.fromCharCode(65 + item.answer)}. ${item.options[item.answer]}</p>
+          <p><strong>Pembahasan:</strong> ${item.explanation}</p>
+        </div>
+      `;
+      mcqContainer.appendChild(card);
+    });
+
+    mcqContainer.addEventListener("click", (e) => {
+      if (!e.target.classList.contains("option-btn")) return;
+
+      const qIndex = parseInt(e.target.dataset.q);
+      const optIndex = parseInt(e.target.dataset.opt);
+      const item = mcqData[qIndex];
+      const card = e.target.closest(".question-card");
+      const buttons = card.querySelectorAll(".option-btn");
+      const feedback = document.getElementById(`feedback-${qIndex}`);
+
+      buttons.forEach(btn => btn.disabled = true);
+
+      if (optIndex === item.answer) {
+        e.target.classList.add("correct");
+        feedback.textContent = "Benar! Jawaban Anda tepat.";
+        feedback.style.color = "#18A558";
+      } else {
+        e.target.classList.add("wrong");
+        buttons[item.answer].classList.add("correct");
+        feedback.textContent = "Kurang tepat. Lihat jawaban yang benar.";
+        feedback.style.color = "#E44D3A";
+      }
+    });
+
+    // =========================
+    // RENDER ESSAY
+    // =========================
+    const essayContainer = document.getElementById("essayContainer");
+
+    essayData.forEach((item, index) => {
+      const card = document.createElement("div");
+      card.className = "question-card card";
+      card.innerHTML = `
+        <div class="question-title">${item.q}</div>
+        <button class="btn show-solution" onclick="toggleSolution('essay-solution-${index}')">Tampilkan Solusi</button>
+        <div class="solution-box" id="essay-solution-${index}">
+          ${item.solution}
+        </div>
+      `;
+      essayContainer.appendChild(card);
+    });
+
+    // =========================
+    // TOGGLE SOLUTION
+    // =========================
+    function toggleSolution(id) {
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+      if (window.MathJax) MathJax.typesetPromise([el]);
+    }
+
+    // =========================
+    // DRAWING HELPERS
+    // =========================
+    function roundedRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function roundedRectStroke(ctx, x, y, width, height, radius) {
+      roundedRect(ctx, x, y, width, height, radius);
+      ctx.stroke();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const headlen = 10;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const angle = Math.atan2(dy, dx);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI / 6), y2 - headlen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI / 6), y2 - headlen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // =========================
+    // INIT
+    // =========================
+    updateBernoulli();
+    updateToricelli();
+    animateBernoulli();
+    animateToricelli();
+  </script>
+</body>
+</html>
